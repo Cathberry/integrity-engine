@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Integrity Engine | Data to Impact</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&display=swap" rel="stylesheet">
+    <style>
+        :root { --mustard: #E3B02A; --charcoal: #1A1A1A; --white: #FFFFFF; --gray: #F9F9F9; }
+        body { font-family: 'Inter', sans-serif; background: var(--white); color: var(--charcoal); margin: 0; display: flex; flex-direction: column; align-items: center; min-height: 100vh; }
+        header { background: var(--mustard); width: 100%; padding: 25px; text-align: center; font-weight: 900; text-transform: uppercase; letter-spacing: -1px; font-size: 1.2rem; }
+        main { max-width: 650px; width: 90%; margin-top: 60px; text-align: center; }
+        h1 { font-weight: 900; font-size: 3.5rem; letter-spacing: -3px; margin: 0; line-height: 0.9; }
+        p.subtitle { color: #555; margin-top: 15px; margin-bottom: 50px; font-size: 1.2rem; font-weight: 400; }
+        #quiz-container { background: var(--gray); padding: 50px; border-radius: 0; text-align: left; border-left: 12px solid var(--mustard); }
+        .question { font-weight: 700; font-size: 1.5rem; margin-bottom: 30px; line-height: 1.2; letter-spacing: -0.5px; }
+        .options button { display: block; width: 100%; padding: 20px; margin-bottom: 12px; border: 1px solid #ccc; background: white; cursor: pointer; text-align: left; font-size: 1.1rem; transition: 0.1s; font-family: inherit; }
+        .options button:hover { background: var(--mustard); border-color: var(--mustard); font-weight: 700; }
+        #results { display: none; padding: 80px 20px; background: var(--charcoal); color: white; text-align: center; width: 100%; flex-grow: 1; }
+        .score-label { text-transform: uppercase; letter-spacing: 3px; font-size: 0.8rem; color: #aaa; font-weight: 700; }
+        .score-gauge { font-size: 6rem; font-weight: 900; color: var(--mustard); letter-spacing: -5px; margin: 10px 0; }
+        .diagnosis { font-size: 1.4rem; max-width: 600px; margin: 0 auto 50px; line-height: 1.5; font-weight: 400; }
+        .cta-button { background: var(--mustard); color: var(--charcoal); padding: 20px 50px; text-decoration: none; font-weight: 900; display: inline-block; text-transform: uppercase; letter-spacing: 1px; font-size: 1rem; }
+    </style>
+</head>
+<body>
+
+<header>Data to Impact</header>
+
+<main id="app">
+    <h1>Integrity Engine</h1>
+    <p class="subtitle">How hard is it to get a straight answer?</p>
+
+    <div id="quiz-container">
+        <div id="question-text" class="question">Running assessment...</div>
+        <div id="options-container" class="options"></div>
+    </div>
+</main>
+
+<div id="results">
+    <p class="score-label">Friction Score</p>
+    <div id="score-display" class="score-gauge">0%</div>
+    <div id="diagnosis-text" class="diagnosis"></div>
+    <a href="https://datatoimpact.com" class="cta-button">Request a Diagnosis</a>
+</div>
+
+<script>
+    const questions = [
+        { 
+            q: "When a big decision is on the line, is there one set of facts everyone trusts—or is everyone bringing their own version of the truth?", 
+            a: ["One set of facts", "We usually find a middle ground", "Everyone has their own version"],
+            scores: [0, 15, 30] 
+        },
+        { 
+            q: "Does everyone in the room mean the same thing when they use a key term, or are you essentially speaking different languages?", 
+            a: ["We speak one language", "There's a lot of confusion", "Total misunderstanding"],
+            scores: [0, 15, 30] 
+        },
+        { 
+            q: "Can you get a straight answer to a hard question in minutes, or does it take your team a week of manual cleanup to find it?", 
+            a: ["We get answers in minutes", "It takes a few days", "It usually takes weeks"],
+            scores: [0, 15, 30] 
+        },
+        { 
+            q: "Is your oversight built into the work you actually do, or is it just a manual on a shelf that everyone ignores?", 
+            a: ["It's built-in", "It's a manual on a shelf", "We have no oversight"],
+            scores: [0, 15, 30] 
+        },
+        { 
+            q: "How long does it take for a new piece of information to actually change what you do?", 
+            a: ["Immediately", "A few weeks", "An entire quarter"],
+            scores: [0, 10, 20] 
+        }
+    ];
+
+    let currentQuestion = 0;
+    let totalScore = 0;
+
+    function loadQuestion() {
+        const q = questions[currentQuestion];
+        document.getElementById('question-text').innerText = q.q;
+        const optionsDiv = document.getElementById('options-container');
+        optionsDiv.innerHTML = '';
+        q.a.forEach((option, index) => {
+            const btn = document.createElement('button');
+            btn.innerText = option;
+            btn.onclick = () => handleAnswer(q.scores[index]);
+            optionsDiv.appendChild(btn);
+        });
+    }
+
+    function handleAnswer(score) {
+        totalScore += score;
+        currentQuestion++;
+        if (currentQuestion < questions.length) { loadQuestion(); } else { showResults(); }
+    }
+
+    async function showResults() {
+        document.getElementById('app').style.display = 'none';
+        const resultsDiv = document.getElementById('results');
+        resultsDiv.style.display = 'flex';
+        resultsDiv.style.flexDirection = 'column';
+        resultsDiv.style.alignItems = 'center';
+        
+        const final = Math.min(totalScore, 100);
+        document.getElementById('score-display').innerText = final + "%";
+
+        let msg = "";
+        if (final < 30) msg = "The system works. You move fast because your facts are solid.";
+        else if (final < 70) msg = "There is a drag on your growth. You are spending too much time fixing information and not enough time using it.";
+        else msg = "You are flying blind. Your information is a mess, and it's creating a massive risk you can't see.";
+        
+        document.getElementById('diagnosis-text').innerText = msg;
+
+        try {
+            await fetch('/proxy', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ score: final, diagnosis: msg })
+            });
+        } catch (e) {}
+    }
+
+    loadQuestion();
+</script>
+
+</body>
+</html>
